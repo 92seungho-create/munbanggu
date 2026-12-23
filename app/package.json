@@ -1,0 +1,15 @@
+{
+  "name": "munbanggu-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "www": "rm -rf www && mkdir www && cp -r ../index.html ../art ../snd ../fonts www/",
+    "sync": "npm run www && cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8",
+    "@capacitor/ios": "^8",
+    "@capacitor/haptics": "^8"
+  },
+  "devDependencies": { "@capacitor/cli": "^8" }
+}

@@ -63,7 +63,8 @@ const CH=[{name:'진열대',tab:'1 진열대',cab:'#7b5138',tint:null,cell:['#e4
 {name:'창고',tab:'3 창고',cab:'#4f4636',tint:'rgba(120,88,40,.22)',cell:['#efe3c8','#f7efdc'],line:'#c3ac7e',tip:'3장, 창고!\n바닥의 화살표 테이프를\n밟으면 방향이 꺾여요.'},
 {name:'계산대',tab:'4 계산대',cab:'#35506e',tint:'rgba(80,140,230,.14)',cell:['#dfe9f8','#eef4fd'],line:'#a6bbdc',tip:'4장, 계산대!\n파란 고리가 있는 친구는\n하나 보낼 때마다 방향이 돌아요.'}];
 function start(n){const keepC=n===40&&G&&G.custom?{custom:true,code:G.code,ch:G.ch}:null;const L=LV[n];G={n,L,st:{left:(1<<L.toys.length)-1,jm:(1<<L.jars.length)-1,k:0,got:false},miss:0,max:n%10===9?1:3,hist:[],hint:-1,hints:2,shake:{},wasLock:{},opened:{},fx:[],combo:0,pass:0,tip:n<10||n%10===0||n===39,shut:0,win:solver(L),over:0,msg:'',msgT:0,trainX:null,face:'R'};if(keepC)Object.assign(G,keepC,{tip:false});anims=[];parts=[];go('play');}
-let quake=-9;const buzzPhone=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
+let quake=-9;const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const buzzPhone=p=>{try{const h=NATIVE&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Haptics;if(h){h.impact({style:Array.isArray(p)?'HEAVY':'LIGHT'});return;}navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
 function fx(type,i,combo){const{x,y,cell}=geo(),t=G.L.toys[i];G.fx.push({type,combo,t:now,x:x+8+(t[2]+.5)*cell,y:y+8+(t[1]+.5)*cell,r:cell});}
 function drawFx(){G.fx=G.fx.filter(f=>now-f.t<.9);for(const f of G.fx){const a=now-f.t,fade=Math.min(1,(.9-a)*3),pop=a<.18?.4+a/.18*.8:1.2-Math.min(.2,(a-.18)*1.5);g.save();g.globalAlpha=fade;g.lineCap='round';
   if(f.type==='ok'){const p=Math.min(1,a/.4);g.strokeStyle='#22b573';g.lineWidth=7*(1-p)+1;g.beginPath();g.arc(f.x,f.y,f.r*(.3+p*.8),0,7);g.stroke();
@@ -192,7 +193,7 @@ function editor(){bg();text('판 만들기',W/2,34,28,INK);button('뒤로',48,34
 const chOf=()=>G.custom?G.ch:Math.floor(G.n/10);
 const leave=()=>{if(G&&G.custom)go(mine?'editor':'workshop');else go('map');};
 /* ---- rewarded ads. Placeholder until a real ad SDK is connected: replace show() only ---- */
-const ADS={open:false,show(reward){if(ADS.open)return;ADS.open=true;if(AC)AC.suspend();const d=document.createElement('div');d.id='ad';
+const ADS={open:false,show(reward){if(NATIVE){reward();return;}if(ADS.open)return;ADS.open=true;if(AC)AC.suspend();const d=document.createElement('div');d.id='ad';
  d.style.cssText='position:fixed;inset:0;background:#2b222e;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;font-family:Jua,sans-serif;color:#fff;text-align:center;touch-action:none';
  d.innerHTML='<p style="font-size:24px;margin:0 0 6px">광고 자리 (시험용)</p><p style="font-size:15px;margin:0 0 28px;opacity:.7">출시 때 실제 광고가 나와요</p><button style="font:21px Jua,sans-serif;background:#ff8a7a;color:#fff;border:3px solid #fff;border-radius:16px;padding:12px 30px;min-width:220px"></button><button style="font:16px Jua,sans-serif;background:none;color:#fff;border:0;margin-top:22px;opacity:.7;padding:10px">그만 보기 (보상 없음)</button>';
  document.body.appendChild(d);const[ok,no]=d.querySelectorAll('button');let left=3;const tick=()=>{ok.textContent=left>0?left+'초 뒤에 보상':'보상 받기';ok.style.opacity=left>0?.45:1;};tick();
@@ -275,7 +276,7 @@ function play_(){bg();const C=CH[chOf()];if(C.tint){g.fillStyle=C.tint;g.fillRec
   buttons.push({x:px-cell/2,y:py-cell/2,w:cell,h:cell,fn:()=>tap(i),toy:i});});
  anims.filter(a=>L.toys[a.i][0]!=='m').forEach(drawMoving);
  danger();if(G.say&&now-G.say.t<3.4&&!G.tip)bubble(G.say.text,y-31,now-G.say.t,G.miss>0&&!G.pass);drawWhisper();
- const by=H-48;button('되돌리기',W/2-124,by,114,56,undo,{size:19});button(G.hints>0?'힌트 '+G.hints:'광고 힌트',W/2,by,114,56,hint,{size:19});button('다시',W/2+124,by,114,56,()=>start(G.n),{size:19});drawFx();
+ const by=H-48;button('되돌리기',W/2-124,by,114,56,undo,{size:19});button(G.hints>0?'힌트 '+G.hints:NATIVE?'힌트':'광고 힌트',W/2,by,114,56,hint,{size:19});button('다시',W/2+124,by,114,56,()=>start(G.n),{size:19});drawFx();
  if(G.pass&&now>=G.pass){g.fillStyle='rgba(255,253,247,.45)';g.fillRect(-20,-20,W+40,H+40);stamp('통과!','참 잘했어요',W/2,H*.47,'#e8384f',now-G.pass,-.18);}
  if(G.msg&&now-G.msgT<1.3){const my=y+34;card(W/2-105,my-20,210,40,20,'#fff0f2');text(G.msg,W/2,my+1,19,'#d4516c');}
  const stuck=!G.over&&G.st.left&&!anims.length&&!L.toys.some((t,i)=>G.st.left>>i&1&&tryMove(L,i,G.st).ok);
@@ -289,7 +290,7 @@ function fail(){bg();const p=Math.min(1,(now-scrT)/1.1),e=1-Math.pow(1-p,3);g.fi
  stamp('들켰다!','실패',W/2,H*.145,'#e8384f',now-scrT-.95,-.14);
   ['top2','spr2','mou2'].forEach((n,j)=>img(n,W/2+(j-1)*112+Math.sin(now*30+j)*2,G.revived?H*.69:H*.67,112,G.revived?124:112));
   if(G.revived){button('한 번 더',W/2,H*.83,220,68,()=>start(G.n),{size:30,col:'#ff8a7a',tc:'#fff'});button(G.custom?'나가기':'목록',W/2,H*.92,130,48,leave,{size:19});}
-  else{button('광고 보고 이어하기',W/2,H*.795,250,58,revive,{size:23,col:'#ff8a7a',tc:'#fff'});button('한 번 더',W/2,H*.885,200,48,()=>start(G.n),{size:21});button(G.custom?'나가기':'목록',W/2,H*.958,120,36,leave,{size:16});}}}
+  else{button(NATIVE?'이어하기':'광고 보고 이어하기',W/2,H*.795,250,58,revive,{size:23,col:'#ff8a7a',tc:'#fff'});button('한 번 더',W/2,H*.885,200,48,()=>start(G.n),{size:21});button(G.custom?'나가기':'목록',W/2,H*.958,120,36,leave,{size:16});}}}
 function clear(){bg();if(G.custom){card(26,H*.14,W-52,H*.5,18);text(mine?'잘 풀려요!':'도전 성공!',W/2,H*.14+50,36,'#3f7f70','#fff',8);for(let k=0;k<3;k++)img('star',W/2+(k-1)*84,H*.14+128-(k===1?14:0),76,76,(k-1)*.18,1,1,k<G.stars?1:.18);['top','spr','mou'].forEach((n,j)=>img(n,W/2+(j-1)*100,H*.14+H*.5-60-Math.abs(Math.sin(now*4+j))*12,84,90));
   const code=G.code;button(mine?'친구에게 보내기':'이 판 다시 보내기',W/2,H*.72,240,62,()=>share(code),{size:23,col:'#ff8a7a',tc:'#fff'});button('다시 하기',W/2,H*.82,170,48,()=>{const m=mine;playCustom(decode(code),m);},{size:19});button(mine?'편집으로':'나가기',W/2,H*.91,170,48,leave,{size:19,col:'#fffdf7'});return;}const last=G.n%10===9,ch=Math.floor(G.n/10)+1;card(26,H*.14,W-52,H*.6,32);text(last?ch+'장 완료!':'휴, 안 들켰다!',W/2,H*.14+50,36,'#3f7f70','#fff',8);
  for(let k=0;k<3;k++){const t=(now-scrT-.6-k*.33)*4,on=k<G.stars,s=on?Math.max(0,Math.min(1,t)):1,pop=on&&t<1.6&&t>0?1+Math.sin(Math.min(1,t/1.6)*Math.PI)*.35:1;img('star',W/2+(k-1)*84,H*.14+128-(k===1?14:0),76*s*pop+.1,76*s*pop+.1,(k-1)*.18,1,1,on?1:.18);}

@@ -1,0 +1,32 @@
+name: iOS build check
+on:
+  push:
+    paths: ['app/**', 'index.html', 'art/**', 'snd/**', 'fonts/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Sync web game into the app
+        working-directory: app
+        run: npm ci && npm run sync
+      - name: Build for simulator (no signing)
+        working-directory: app/ios/App
+        run: xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Launch in simulator and take a screenshot
+        working-directory: app/ios/App
+        run: |
+          ID=$(xcrun simctl list devices available | grep -m1 -E 'iPhone' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$ID" com.seungho92.munbanggu
+          sleep 25
+          xcrun simctl io "$ID" screenshot "$GITHUB_WORKSPACE/simulator.png"
+      - uses: actions/upload-artifact@v4
+        with: { name: simulator-screenshot, path: simulator.png }

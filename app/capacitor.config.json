@@ -1,0 +1,7 @@
+{
+  "appId": "com.seungho92.munbanggu",
+  "appName": "드르륵 문방구",
+  "webDir": "www",
+  "backgroundColor": "#f4efe2",
+  "ios": { "contentInset": "never", "scrollEnabled": false }
+}
