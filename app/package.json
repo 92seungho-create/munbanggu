@@ -7,9 +7,12 @@
     "sync": "npm run www && cap sync ios"
   },
   "dependencies": {
+    "@capacitor-community/admob": "^8.5.1",
     "@capacitor/core": "^8",
-    "@capacitor/ios": "^8",
-    "@capacitor/haptics": "^8"
+    "@capacitor/haptics": "^8",
+    "@capacitor/ios": "^8"
   },
-  "devDependencies": { "@capacitor/cli": "^8" }
+  "devDependencies": {
+    "@capacitor/cli": "^8"
+  }
 }
