@@ -199,15 +199,15 @@ const ADS={open:false,show(reward){if(ADS.open)return;if(NATIVE){nativeAd(reward
  document.body.appendChild(d);const[ok,no]=d.querySelectorAll('button');let left=3;const tick=()=>{ok.textContent=left>0?left+'초 뒤에 보상':'보상 받기';ok.style.opacity=left>0?.45:1;};tick();
  const t=setInterval(()=>{left--;tick();if(left<=0)clearInterval(t);},1000);const close=got=>{clearInterval(t);d.remove();ADS.open=false;if(AC)AC.resume();if(got)reward();};
  ok.onclick=()=>{if(left<=0)close(true);};no.onclick=()=>close(false);['pointerdown','pointerup'].forEach(n=>d.addEventListener(n,e=>e.stopPropagation()));}};
-// 앱 광고(AdMob). 아래는 Google 시험용 ID: 출시 전에 본인 광고 단위 ID로 바꿔야 함
-const AD_UNIT='ca-app-pub-3940256099942544/1712485313';let adInit=null;
+// 앱 광고(AdMob). AD_TEST=true 동안은 Google 시험 광고만 나옴: 스토어 제출 직전에 false로 바꿀 것
+const AD_TEST=true,AD_UNIT='ca-app-pub-5861756348268710/1990205520';let adInit=null;
 async function nativeAd(reward){const A=window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob;if(!A){reward();return;}
  ADS.open=true;if(AC)AC.suspend();let got=false,done=false;const hs=[];
  const end=give=>{if(done)return;done=true;hs.forEach(h=>{try{h.remove();}catch(e){}});ADS.open=false;if(AC)AC.resume();if(give)reward();};
  try{if(!adInit)adInit=A.initialize();await adInit;
   hs.push(await A.addListener('onRewardedVideoAdReward',()=>{got=true;}));
   hs.push(await A.addListener('onRewardedVideoAdDismissed',()=>end(got)));
-  await A.prepareRewardVideoAd({adId:AD_UNIT,npa:true});
+  await A.prepareRewardVideoAd({adId:AD_UNIT,isTesting:AD_TEST,npa:true});
   await A.showRewardVideoAd();got=true;
  }catch(e){adInit=null;end(true);}} // 광고를 못 불러오면 그냥 보상
 function revive(){const g0=G;ADS.show(()=>{if(G!==g0||scr!=='fail'||G.revived)return;G.revived=true;G.over=0;G.miss=G.max-1;G.hint=-1;go('play');say('…바람 소리였나 보구먼.');});}
