@@ -103,9 +103,10 @@ function logo(cx,cy){const rows=[['드르륵!',['#ff7a6b','#ffb52e','#ff7a6b','#
   [...w].forEach((c,i)=>{g.save();g.translate(x+ws[i]/2,cy+dy+Math.sin(now*2.4+i+r*2)*3);g.rotate((i%2?1:-1)*.07);g.strokeStyle=INK;g.lineWidth=20;g.strokeText(c,0,5);g.strokeText(c,0,0);g.strokeStyle='#fff';g.lineWidth=12;g.strokeText(c,0,0);g.fillStyle=cols[i];g.fillText(c,0,0);g.restore();x+=ws[i];});});}
 function bg(dim){const i=IMG.bg;if(i.naturalWidth){const s=Math.max(W/i.naturalWidth,(H+T+B)/i.naturalHeight);g.drawImage(i,(W-i.naturalWidth*s)/2,-T,i.naturalWidth*s,i.naturalHeight*s);}if(dim){g.fillStyle=dim;full();}}
 function gear(cx,cy){button('',cx,cy,50,46,()=>{opt=true;},{col:'#fffdf7'});const y=cy+(down&&Math.abs(down.x-cx)<25&&Math.abs(down.y-cy)<23?5:0);g.save();g.translate(cx,y);g.fillStyle=INK;for(let k=0;k<8;k++){g.rotate(Math.PI/4);g.fillRect(-3.5,-15,7,8);}g.beginPath();g.arc(0,0,10,0,7);g.fill();g.fillStyle='#fffdf7';g.beginPath();g.arc(0,0,4,0,7);g.fill();g.restore();}
-function settings(){buttons=[];g.fillStyle='rgba(66,52,68,.45)';full();const y=H/2;card(40,y-150,W-80,300,18);text('설정',W/2,y-112,30,INK);
+function settings(){buttons=[];g.fillStyle='rgba(66,52,68,.45)';full();const y=H/2;card(40,y-150,W-80,356,18);text('설정',W/2,y-112,30,INK);
  [['음악',musicOn,()=>{musicOn=!musicOn;setSound();}],['효과음',soundOn,()=>{soundOn=!soundOn;setSound();}]].forEach(([label,on,fn],k)=>{const yy=y-48+k*68;text(label,100,yy,23,INK);button(on?'켬':'끔',W-120,yy,96,46,fn,{size:21,col:on?'#9fe0c4':'#e8e4da'});});
- button('닫기',W/2,y+102,150,50,()=>{opt=false;},{size:21});}
+ button('닫기',W/2,y+102,150,50,()=>{opt=false;},{size:21});
+ button('개인정보 처리방침',W/2,y+166,210,40,()=>{window.open('https://92seungho-create.github.io/munbanggu/privacy.html','_blank');},{size:17,col:'#fffdf7'});}
 function shop(){const i=IMG.shop;if(!i||!i.width){bg();return;}const k=Math.max(W/i.width,(H+T+B)/i.height),w=i.width*k,h=i.height*k;g.drawImage(i,(W-w)/2,H+B-h,w,h);}
 function splash(){shop();logo(W/2,H*.3+Math.sin(now*2)*4);const y=H*.64;[['top',-108,0],['spr',0,1],['mou',108,2]].forEach(([k,dx,n])=>{const h=Math.abs(Math.sin(now*2.6+n*1.1))*14;img(k,W/2+dx,y-h,118,128);});
  g.save();g.globalAlpha=.75+.25*Math.sin(now*3.5);card(W/2-132,H*.84-24,264,48,18);text('화면을 터치해 주세요',W/2,H*.84,23,INK);g.restore();buttons.push({x:0,y:0,w:W,h:H,fn:()=>invite?openInvite():go('title')});}
