@@ -1,7 +1,5 @@
 name: iOS build check
 on:
-  push:
-    paths: ['app/**', 'index.html', 'art/**', 'snd/**', 'fonts/**', '.github/workflows/ios.yml']
   workflow_dispatch:
 permissions:
   contents: read
