@@ -1,0 +1,26 @@
+workflows:
+  ios-check:
+    name: iOS build check
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+      node: 22
+    scripts:
+      - name: Sync web game into the app
+        script: cd app && npm ci && npm run sync
+      - name: Build for simulator (no signing)
+        script: |
+          cd app/ios/App
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Launch in simulator and take screenshots
+        script: |
+          cd app/ios/App
+          ID=$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$ID" com.seungho92.munbanggu
+          sleep 25
+          xcrun simctl io "$ID" screenshot "$CM_BUILD_DIR/simulator.png"
+    artifacts:
+      - simulator.png
