@@ -78,3 +78,20 @@ workflows:
           PLIST
           xcodebuild -exportArchive -archivePath "$CM_BUILD_DIR/App.xcarchive" -exportOptionsPlist /tmp/export.plist -exportPath "$CM_BUILD_DIR/export" -allowProvisioningUpdates -authenticationKeyPath /tmp/asc_key.p8 -authenticationKeyID "$APP_STORE_CONNECT_KEY_IDENTIFIER" -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID"
           rm -f /tmp/asc_key.p8
+
+  # 스토어 화면 사진(store/) 올리기. Start new build 에서 직접 골라 실행. 심사 제출은 하지 않음.
+  store-screenshots:
+    name: store screenshots upload
+    instance_type: mac_mini_m2
+    max_build_duration: 20
+    integrations:
+      app_store_connect: munbanggu-key
+    scripts:
+      - name: Upload screenshots
+        script: |
+          set -eo pipefail
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install -q pyjwt cryptography requests
+          python3 ci/write_asc_key.py /tmp/asc_key.p8
+          /tmp/venv/bin/python ci/upload_screenshots.py /tmp/asc_key.p8
+          rm -f /tmp/asc_key.p8
