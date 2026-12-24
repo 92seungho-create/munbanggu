@@ -53,6 +53,15 @@ workflows:
           set -eo pipefail
           cd app/ios/App
           xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$CM_BUILD_DIR/App.xcarchive" DEVELOPMENT_TEAM=6MPU6Y4463 CURRENT_PROJECT_VERSION="${BUILD_NUMBER:-1}" CODE_SIGNING_ALLOWED=NO archive
+      # 서명 없이 아카이브하면 안에 든 광고 프레임워크가 배포 서명에서 빠지므로 임시 서명을 해 둠
+      - name: Ad-hoc sign embedded code
+        script: |
+          set -eo pipefail
+          APP="$CM_BUILD_DIR/App.xcarchive/Products/Applications/App.app"
+          ls "$APP/Frameworks"
+          for f in "$APP"/Frameworks/*; do codesign --force --sign - "$f"; done
+          codesign --force --sign - "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
       - name: Sign and upload
         script: |
           set -eo pipefail
