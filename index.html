@@ -425,4 +425,6 @@ map=function(){const ch=page,u=unlocked(),top=118,bot=H-106,row=(bot-top)/5;full
 window.__t={tryMove,start,tap,go,encode,decode,problem,playCustom,get ED(){return ED},get track(){return track&&track.name},get G(){return G},get scr(){return scr},get buttons(){return buttons}};
 const boot=d=>{if(d&&d.n<100&&d.scr==='play')start(d.n);requestAnimationFrame(frame);};
 if(window.claude&&claude.hot){claude.hot.snapshot(()=>({scr,n:G?G.n:0}));claude.hot.ready?claude.hot.ready(boot):boot(claude.hot.data||{});}else boot({});
+// 앱(Capacitor)은 터치 없이 소리 재생이 허용되므로 시작 화면부터 음악을 켠다. 웹 브라우저는 첫 터치 때 이어서 켜진다.
+initAudio();
 </script></body></html>
