@@ -42,10 +42,12 @@ workflows:
         script: cd app && npm ci && npm run sync
       - name: Archive
         script: |
+          set -eo pipefail
           cd app/ios/App
           xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$CM_BUILD_DIR/App.xcarchive" DEVELOPMENT_TEAM=6MPU6Y4463 CURRENT_PROJECT_VERSION="${BUILD_NUMBER:-1}" CODE_SIGNING_ALLOWED=NO archive
       - name: Sign and upload
         script: |
+          set -eo pipefail
           printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" > /tmp/asc_key.p8
           cat > /tmp/export.plist <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
