@@ -24,3 +24,38 @@ workflows:
           xcrun simctl io "$ID" screenshot "$CM_BUILD_DIR/simulator.png"
     artifacts:
       - simulator.png
+
+  # 애플에 올리는 빌드. Codemagic > Team integrations > Developer Portal 에
+  # 'munbanggu-key' 라는 이름으로 App Store Connect API 키(Admin 권한)를 넣은 뒤 실행.
+  # 올라간 빌드는 TestFlight 에 나타남. 심사 제출은 App Store Connect 에서 직접 함.
+  ios-release:
+    name: iOS upload to App Store Connect
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    integrations:
+      app_store_connect: munbanggu-key
+    environment:
+      xcode: latest
+      node: 22
+    scripts:
+      - name: Sync web game into the app
+        script: cd app && npm ci && npm run sync
+      - name: Archive
+        script: |
+          cd app/ios/App
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$CM_BUILD_DIR/App.xcarchive" DEVELOPMENT_TEAM=6MPU6Y4463 CURRENT_PROJECT_VERSION="${BUILD_NUMBER:-1}" CODE_SIGNING_ALLOWED=NO archive
+      - name: Sign and upload
+        script: |
+          printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" > /tmp/asc_key.p8
+          cat > /tmp/export.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>6MPU6Y4463</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><true/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$CM_BUILD_DIR/App.xcarchive" -exportOptionsPlist /tmp/export.plist -exportPath "$CM_BUILD_DIR/export" -allowProvisioningUpdates -authenticationKeyPath /tmp/asc_key.p8 -authenticationKeyID "$APP_STORE_CONNECT_KEY_IDENTIFIER" -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID"
+          rm -f /tmp/asc_key.p8
