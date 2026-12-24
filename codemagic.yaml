@@ -48,7 +48,7 @@ workflows:
       - name: Sign and upload
         script: |
           set -eo pipefail
-          printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" > /tmp/asc_key.p8
+          python3 "$CM_BUILD_DIR/ci/write_asc_key.py" /tmp/asc_key.p8
           cat > /tmp/export.plist <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <plist version="1.0"><dict>
